@@ -1,0 +1,22 @@
+Put all the files in one folder.
+In .env, fill in:
+- your Resend API key
+- the address that should receive messages
+
+npm install
+npm start
+open http://localhost:3000
+
+How it works
+
+index.html posts the form as JSON to /api/contact and shows success or error messages inline.
+
+server.js validates the fields and sends the email with the visitor's address as replyTo, so you can reply straight from your inbox.
+Visitor input is HTML-escaped in the email body.
+Spam protection is a hidden honeypot field and a limit of 5 messages per IP every 15 minutes.
+
+Resend sender address
+onboarding@resend.dev only delivers to the email on your own Resend account, which is fine for testing. For real use, verify your domain in Resend and set CONTACT_FROM to an address on it, like Website Contact <contact@yourdomain.com>.
+
+Adding it to an existing site
+If your site is hosted elsewhere, add the cors package and restrict it to your site's origin. If the server sits behind a proxy, such as Nginx or a host like Render, add app.set('trust proxy', 1) so the rate limiter sees real visitor IPs.

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+
+  <head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Contact us</title>
+
+    <style>
+
+      body {
+        font-family: system-ui, sans-serif;
+        background: #f5f5f7;
+        margin: 0;
+        padding: 2rem 1rem;
+      }
+
+      h1 { margin-top: 0; }
+
+      form {
+        max-width: 480px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 1px 4px rgba(0,0,0,.1);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 1rem;
+        font-weight: 600;
+      }
+
+      input, textarea {
+        width: 100%;
+        box-sizing: border-box;
+        margin-top: .35rem;
+        padding: .6rem;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 140px;
+        resize: vertical;
+      }
+
+      button {
+        background: #2563eb;
+        color: #fff;
+        border: 0;
+        padding: .7rem 1.4rem;
+        border-radius: 8px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        opacity: .6;
+        cursor: wait;
+      }
+
+      #status {
+        margin-top: 1rem;
+        min-height: 1.5em;
+      }
+      #status.ok { color: #15803d; }
+      #status.err { color: #b91c1c; }
+
+      /* honeypot field: hidden from humans */
+      .hp { position: absolute; left: -9999px; }
+
+    </style>
+
+  </head>
+
+  <body>
+
+    <form id="contact-form" novalidate>
+
+      <h1>Contact us</h1>
+
+      <label>Name
+        <input type="text" name="name" required maxlength="100" autocomplete="name">
+      </label>
+
+      <label>Email
+        <input type="email" name="email" required maxlength="200" autocomplete="email">
+      </label>
+
+      <label>Message
+        <textarea name="message" required maxlength="5000"></textarea>
+      </label>
+
+      <div class="hp" aria-hidden="true">
+        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+      </div>
+
+      <button type="submit">Send message</button>
+      <div id="status" role="status" aria-live="polite"></div>
+
+    </form>
+
+    <script>
+
+      // post the form as JSON to /api/contact and show success or error messages inline
+
+      const form = document.getElementById('contact-form');
+      const status = document.getElementById('status');
+      const button = form.querySelector('button');
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        status.className = '';
+        status.textContent = '';
+
+        if (!form.reportValidity()) return;
+
+        button.disabled = true;
+
+        try {
+
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          });
+
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.error || 'Something went wrong.');
+          status.className = 'ok';
+          status.textContent = 'Thanks! Your message has been sent.';
+          form.reset();
+        } catch (err) {
+          status.className = 'err';
+          status.textContent = err.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+    </script>
+
+  </body>
+
+</html>
